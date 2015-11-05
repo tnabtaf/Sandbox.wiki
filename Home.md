@@ -1,165 +1,50 @@
+INCLUDE(CloudMan/Header)
+
 INCLUDE(../LinkBox)
 
-INCLUDE(Under Construction)
+### CloudMan User Data Fields
+[CloudMan](CloudMan) supports the notion of User Data when instantiating an instance. User Data allows individual instances of CloudMan to be customized for a given user. Some of the User Data fields are required while others allow further customization of one's instance. This page describes the available User Data fields. User Data is specified at the time of instance request in [YAML format](http://en.wikipedia.org/wiki/YAML), for example:
 
-Galaxy has an [Applications Programming Interface (API)](Learn/API) that enables access to Galaxy from scripts.  This page describes the [administrative](Admin) aspects of the API.  See [Learn/API](Learn/API) for information on using the [Galaxy API](Learn/API).
-
-TABLE_OF_CONTENTS
-
-# Scripts
-
-Explanation of where the scripts are, what they do, and where they go.
-
-## display.py
-
-## library_create_library.py
-
-## library_create_folder.py
-
-## library_upload_from_import_dir.py 
-
-# Configuration
-
-## universe_wsgi.ini
-
-Set these options in `universe_wsgi.ini` and (re)start the server:
-
-```python
-admin_users = you@example.org
-library_import_dir = /path/to/some/directory
+```bash
+cluster_name: <DESIRED CLUSTER NAME>
+password: <DESIRED Galaxy CloudMan WEB UI PASSWORD>
+access_key: <YOUR AWS ACCESS KEY>
+secret_key: <YOUR AWS SECRET KEY>
 ```
+ 
 
-In the directory you specified for `library_import_dir`, **create some subdirectories, and put (or symlink) files to import into Galaxy into those subdirectories.**
+#### Required User Data Fields
 
-&rarr; Need more explanation of above **bold** statement.  Are these the scripts from [src:/scripts/api/](src:/scripts/api/)?  What are the subdirectories to create?
+| Key |  Value  | 
+| --- | ------ | 
+| `cluster_name` |  specifies the name of the current cluster. Each time this same cluster needs to be instantiated, the same cluster name must be used.  | 
+| `password` |  a password that restricts access to the CloudMan web interface. If this field did not exist, anyone could control your cluster.  | 
+| `access_key` |  your AWS access key, available from the [AWS account information page](http://aws.amazon.com/). This is required because CloudMan automates the process of composition of infrastructural components, for what account information is required.  | 
+| `secret_key` |  your AWS secret key that matches the provided access key, also available from the AWS account page.  | 
 
-## Generate the Admin Account API Key
+#### Optional User Data Fields
 
-In Galaxy, create an account that matches the address you put in `admin_users`, then browse to that user's preferences and generate a new API Key.  
-
-*Navigate* to **User &rarr; API Keys**: |  {{attachment:UserPullDownAPIKeys.png}}  | *Navigate* to **User &rarr; API Keys**: |  {{attachment:UserPullDownAPIKeys.png}} 
-*Click* on **Generate a new key now**: |  {{attachment:GenerateNewAPIKey.png}}  | *Click* on **Generate a new key now**: |  {{attachment:GenerateNewAPIKey.png}} 
-And your new API key will be set:<br /><br />*Copy* the key to your clipboard.  You will need it in the next steps. |  {{attachment:NewKeyGenerated.png}}  | And your new API key will be set:<br /><br />*Copy* the key to your clipboard.  You will need it in the next steps. |  {{attachment:NewKeyGenerated.png}} 
-
-**Please pay attention to the note:**
-<div class='red'><div class='border'>
- Please note that **this key acts as an alternate means to access your account, and should be treated with the same care as your login password.** 
-</div>
-
-**If the key to your admin account is leaked, whoever has that key has admin access to your Galaxy instance.**
-
-## Run Setup Scripts
-
-Run these scripts:
-
-```
-% ./display.py my_key http://localhost:4096/api/libraries
-Collection Members
-------------------
-
-0 elements in collection
-
-% ./library_create_library.py my_key http://localhost:4096/api/libraries api_test 'API Test Library'
-Response
---------
-/api/libraries/f3f73e481f432006
-  name: api_test
-  id: f3f73e481f432006
-
-% ./display.py my_key http://localhost:4096/api/libraries
-Collection Members
-------------------
-/api/libraries/f3f73e481f432006
-  name: api_test
-  id: f3f73e481f432006
-
-% ./display.py my_key http://localhost:4096/api/libraries/f3f73e481f432006
-Member Information
-------------------
-synopsis: None
-contents_url: /api/libraries/f3f73e481f432006/contents
-description: API Test Library
-name: api_test
-
-% ./display.py my_key http://localhost:4096/api/libraries/f3f73e481f432006/contents 
-Collection Members
-------------------
-/api/libraries/f3f73e481f432006/contents/28202595c0d2591f61ddda595d2c3670
-  name: /
-  type: folder
-  id: 28202595c0d2591f61ddda595d2c3670
-
-% ./library_create_folder.py my_key http://localhost:4096/api/libraries/f3f73e481f432006/contents 28202595c0d2591f61ddda595d2c3670 api_test_folder1 'API Test Folder 1'
-Response
---------
-/api/libraries/f3f73e481f432006/contents/28202595c0d2591fa4f9089d2303fd89
-  name: api_test_folder1
-  id: 28202595c0d2591fa4f9089d2303fd89
-
-% ./library_upload_from_import_dir.py my_key http://localhost:4096/api/libraries/f3f73e481f432006/contents 28202595c0d2591fa4f9089d2303fd89 bed bed hg19
-Response
---------
-/api/libraries/f3f73e481f432006/contents/e9ef7fdb2db87d7b
-  name: 2.bed
-  id: e9ef7fdb2db87d7b
-/api/libraries/f3f73e481f432006/contents/3b7f6a31f80a5018
-  name: 3.bed
-  id: 3b7f6a31f80a5018
-
-% ./display.py my_key http://localhost:4096/api/libraries/f3f73e481f432006/contents 
-Collection Members
-------------------
-/api/libraries/f3f73e481f432006/contents/28202595c0d2591f61ddda595d2c3670
-  name: / 
-  type: folder
-  id: 28202595c0d2591f61ddda595d2c3670
-/api/libraries/f3f73e481f432006/contents/28202595c0d2591fa4f9089d2303fd89
-  name: /api_test_folder1
-  type: folder
-  id: 28202595c0d2591fa4f9089d2303fd89
-/api/libraries/f3f73e481f432006/contents/e9ef7fdb2db87d7b
-  name: /api_test_folder1/2.bed
-  type: file
-  id: e9ef7fdb2db87d7b
-/api/libraries/f3f73e481f432006/contents/3b7f6a31f80a5018
-  name: /api_test_folder1/3.bed
-  type: file
-  id: 3b7f6a31f80a5018
-
-% ./display.py my_key http://localhost:4096/api/libraries/f3f73e481f432006/contents/e9ef7fdb2db87d7b
-Member Information
-------------------
-misc_blurb: 68 regions
-metadata_endCol: 3
-data_type: bed
-metadata_columns: 6
-metadata_nameCol: 4
-uploaded_by: nate@...
-metadata_strandCol: 6
-name: 2.bed
-genome_build: hg19
-metadata_comment_lines: None
-metadata_startCol: 2
-metadata_chromCol: 1
-file_size: 4272
-metadata_data_lines: 68
-message:
-metadata_dbkey: hg19
-misc_info: uploaded bed file
-date_uploaded: 2010-06-22T17:01:51.266119
-metadata_column_types: str, int, int, str, int, str
-```
-
-Other parameters are valid when uploading, they are the same parameters as are
-used in the web form, like 'link_data_only' and etc.
-
-The request and response format should be considered alpha and are subject to change.
-
-## Example Configurations
-
-* [src:scripts/api/sample_configurations/sample_tracking/request_form.xml](src:scripts/api/sample_configurations/sample_tracking/request_form.xml)
-* [src:scripts/api/sample_configurations/sample_tracking/request_type.xml](src:scripts/api/sample_configurations/sample_tracking/request_type.xml)
-* [src:scripts/api/sample_configurations/sample_tracking/sample_form.xml](src:scripts/api/sample_configurations/sample_tracking/sample_form.xml)
-
-Explain the format, how these are created.
+| Key |  Value  | 
+| --- | ------ | 
+| `bucket_default` |  specifies an S3 bucket other that the default one (i.e., cloudman). The default bucket is used to obtain required files if given cluster's bucket does not exist or if a required file does not exist within the cluster's bucket. This is a required field if an instance of CloudMan is being invoked in AWS regions other than US-east (e.g., for AP-Southeast region, use: *bucket_default: cloudman-ap*)   | 
+| `bucket_cluster` |  specifies a cluster bucket other than the default one. The default cluster bucket is determined as a hash based on the value of access key and cluster name.   | 
+| `role` |  Specify role of the given instance. *master* and *worker* values are supported but this should never be specified by hand.  | 
+| `cloudman_home` |  specifies the system file path where CloudMan will be installed. Defaults to */mnt/cm* and should not be changed because some of the code base relies on this path.  | 
+| `boot_script_name` |  specifies the name of the boot script that will be looked for in the cluster's bucket and executed as part of the initial instance configuration. Defaults to *cm_boot.py*.  | 
+| `post_start_script_url` |  allows specification of an external script that will be executed at the end of the initial instance setup, as the last configuration step the default boot script executes. If provided, this script will be downloaded from the provided URL, executed, and then stored in the cluster's bucket (named *post_start_script*). Then, each time this same cluster is instantiated, the same script will automatically be run even if the field is not provided as part of the initial User Data. If the script needs to be overwritten, simply provide this field as part of User Data; the newly provided script will then be run and the instance in the cluster's bucket updated.   | 
+| `worker_post_start_script_url` |  allows specification of an external script that will be executed at the end of the initial instance setup by each worker node. If provided, this script will be downloaded from the provided URL, executed, and then stored in the cluster's bucket (named *worker_post_start_script*). Then, each time this same cluster is instantiated, the same script will automatically be run even if the field is not provided as part of the initial User Data. If the script needs to be overwritten, simply provide this field as part of User Data; the newly provided script will then be run and the instance in the cluster's bucket updated.   | 
+| `master_prestart_commands` |  Automatically run any commands provided here before the master starts up. This key element is similar to the *post_start_script_url* element except that exact commands should be provided here (vs. a pointer to a URL) and that these commands will run before CloudMan fully starts. The format for the commands must be as follows:<div class='indent'>`master_prestart_commands:`<br />` - "mkdir -p /mnt/galaxyData/pgsql/"`<br />` - "chown -R galaxy:galaxy /mnt/galaxyData"` </div>  | 
+| `galaxy_home` |  specify a path where Galaxy is installed. This allows custom Galaxy application to be installed and picked up by CloudMan instead of the default one. Once set as part of user data, this value is saved in cluster's bucket (in file *persistent_data.yaml*) and used for all future invocations of the cluster, even if no value is provided as part of user data. If a value for this key is provided, the new value overrides any previous values.  | 
+| `cloud_type` |  Indicates what type of cloud infrastructure CloudMan is running on. Currently *ec2*, *opennebula*, *openstack*, and *dummy* are the supported values. If no values is provided, the default is *ec2*. Connection information for cloud types other than *ec2* may be customized with the UserData fields *region_endpoint*, *ec2_port*, *ec2_conn_path*, *is_secure*, *s3_host*, *s3_port*, and *s3_conn_path*.  | 
+| `cloud_name` |  Provide a name for the given cloud. This is primarily used to properly display the set of available instance types under the 'Add nodes' feature. The default value 'Amazon' is assumed if not provided. Note that for this to function, a mako template with the list of available instance types should be provided (see [this link](https://bitbucket.org/galaxy/cloudman/changeset/b2c0d19fa517#chg-templates/clouds/amazon/instance_types.mako) for an example and placement). This can be done at run time via a post_start_script (see above) or you can contact us to have your cloud descriptor file added into the default distribution.  | 
+| `admin_users` |  Automatically add admin users to Galaxy (note that these users will still have to manually register on the given cloud instance). The format for email addresses must be as follows:<div class='indent'>`admin_users:`<br />` - user@example.com`<br />` - user2@anotherexample.edu`</div>  | 
+| `galaxy_conf_dir` |  Instructs CloudMan setup and run Galaxy with a configuratioin directory. If set this should be something like */mnt/galaxyTools/galaxy-central/conf.d*. Certain advanced CloudMan features such as *configure_multiple_galaxy_processes* require this to be enabled.  | 
+| `configure_multiple_galaxy_processes` |  If set to true, CloudMan will split Galaxy into multiple processes (one to act as a job manager, one or more to serve web content, and one or more to handle jobs). This option requires a *galaxy_conf_dir* to be set. Defaults to *False*.  | 
+| `web_thread_count` |  Specifies the number of Galaxy processes CloudMan will setup to serve web content if *configure_multiple_galaxy_processes* is enabled. Defaults to *1*.  | 
+| `handler_thread_count` |  Specifies the number of Galaxy processes CloudMan will setup to act as job handlers if *configure_multiple_galaxy_processes* is enabled. Defaults to *1*.  | 
+| `reconfigure_nginx` |  If *configure_multiple_galaxy_processes* is enabled, CloudMan will attempt to rewrite the nginx configuration to load balance web traffic over port 80 accross the various web processes. This rewriting can be disabled by setting this property to *False*  | 
+| `nginx_conf_contents` |  This option can be a URL to or the base64 encoding of a nginx configuration file to replace the one built into the machine image immediately before CloudMan starts nginx.  | 
+| `use_object_store` |  To enable features like restarting a cluster, share strings, etc... CloudMan will write various configuration files out to S3 (or equivalent object store for other Cloud platforms). This behvaior can be disabled by setting this property to *False*. This is an advanced option and disabling these interactions will break certain CloudMan functionality. Defaults to *True*.  | 
+| `galaxy_universe_*` |  If *galaxy_conf_dir* is set, any property in Galaxy's config/galaxy.ini app:main section may be overwritten by setting a user data field of this form. For instance, to require logins one could set the user data property *galaxy_universe_require_login* to *true*. See Galaxy's [universe_wsgi.ini.sample](https://bitbucket.org/galaxy/galaxy-central/src/tip/universe_wsgi.ini.sample) file for documentation on the available properties.  | 
+| `galaxy_tool_runner_*` |  If *galaxy_conf_dir* is set, Galaxy tool runners can be specified via user data fields of this form.  | 
 
