@@ -22,20 +22,20 @@ Explanation of where the scripts are, what they do, and where they go.
 
 ## universe_wsgi.ini
 
-Set these options in {{{universe_wsgi.ini}}} and (re)start the server:
+Set these options in `universe_wsgi.ini` and (re)start the server:
 
 ```python
 admin_users = you@example.org
 library_import_dir = /path/to/some/directory
 ```
 
-In the directory you specified for {{{library_import_dir}}}, **create some subdirectories, and put (or symlink) files to import into Galaxy into those subdirectories.**
+In the directory you specified for `library_import_dir`, **create some subdirectories, and put (or symlink) files to import into Galaxy into those subdirectories.**
 
 &rarr; Need more explanation of above **bold** statement.  Are these the scripts from [src:/scripts/api/](src:/scripts/api/)?  What are the subdirectories to create?
 
 ## Generate the Admin Account API Key
 
-In Galaxy, create an account that matches the address you put in {{{admin_users}}}, then browse to that user's preferences and generate a new API Key.  
+In Galaxy, create an account that matches the address you put in `admin_users`, then browse to that user's preferences and generate a new API Key.  
 
 *Navigate* to **User &rarr; API Keys**: |  {{attachment:UserPullDownAPIKeys.png}}  | 
 *Click* on **Generate a new key now**: |  {{attachment:GenerateNewAPIKey.png}}  | 
