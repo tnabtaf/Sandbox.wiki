@@ -37,9 +37,9 @@ In the directory you specified for `library_import_dir`, **create some subdirect
 
 In Galaxy, create an account that matches the address you put in `admin_users`, then browse to that user's preferences and generate a new API Key.  
 
-*Navigate* to **User &rarr; API Keys**: |  {{attachment:UserPullDownAPIKeys.png}}  | 
-*Click* on **Generate a new key now**: |  {{attachment:GenerateNewAPIKey.png}}  | 
-And your new API key will be set:<br /><br />*Copy* the key to your clipboard.  You will need it in the next steps. |  {{attachment:NewKeyGenerated.png}}  | 
+*Navigate* to **User &rarr; API Keys**: |  {{attachment:UserPullDownAPIKeys.png}}  | *Navigate* to **User &rarr; API Keys**: |  {{attachment:UserPullDownAPIKeys.png}} 
+*Click* on **Generate a new key now**: |  {{attachment:GenerateNewAPIKey.png}}  | *Click* on **Generate a new key now**: |  {{attachment:GenerateNewAPIKey.png}} 
+And your new API key will be set:<br /><br />*Copy* the key to your clipboard.  You will need it in the next steps. |  {{attachment:NewKeyGenerated.png}}  | And your new API key will be set:<br /><br />*Copy* the key to your clipboard.  You will need it in the next steps. |  {{attachment:NewKeyGenerated.png}} 
 
 **Please pay attention to the note:**
 <div class='red'><div class='border'>
